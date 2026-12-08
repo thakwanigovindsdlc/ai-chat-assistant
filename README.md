@@ -6,8 +6,9 @@
 ![Style](https://img.shields.io/badge/Learning%20style-Hands--on-orange)
 ![Status](https://img.shields.io/badge/Status-In%20progress-yellow)
 
-Project 1 of my journey from C# developer to AI engineer. Three small programs that show, step by step,
-how a chat with an AI really works, using Google's free Gemini API.
+Project 1 of my journey from C# developer to AI engineer. Small programs that show, step by step,
+how a chat with an AI really works: first with Google's free Gemini API in the cloud,
+then with Ollama running a model on my own computer.
 
 The Python basics behind this project live in a separate repo:
 [ai-engineer-journey](https://github.com/thakwanigovindsdlc/ai-engineer-journey).
@@ -19,7 +20,8 @@ The Python basics behind this project live in a separate repo:
 | Link | What you'll find |
 |---|---|
 | 💡 [The big idea](#the-big-idea) | Why an AI "forgets" and how chat apps fix it |
-| 🧪 [The three programs](#the-three-programs) | What each file does and what it teaches |
+| 🧪 [The programs](#the-programs) | What each file does and what it teaches |
+| 🦙 [Run AI on your own computer](#run-ai-on-your-own-computer-with-ollama) | Free, no key, no daily limit, using Ollama |
 | 🛠️ [Setup](#setup) | From a fresh folder to a working run |
 | 🧯 [Common problems](#common-problems-and-fixes) | Real errors I hit, and the fixes |
 | 🔐 [API key safety](#never-commit-your-api-key) | Keeping your key out of GitHub |
@@ -33,6 +35,7 @@ The Python basics behind this project live in a separate repo:
 | `gemini_first.py` | A chat loop where every question stands alone. **No memory.** |
 | `gemini_memory.py` | The same loop, but it keeps the conversation in a list. **Manual memory.** |
 | `gemini_chat_helper.py` | The same chat using the library's built-in chat helper. **Automatic memory.** |
+| `ollama_chat.py` | The same chat with manual memory, but the AI runs **on my own computer** with Ollama. |
 | `requirements.txt` | The libraries this project needs |
 | `.gitignore` | Keeps the virtual environment and secrets out of GitHub |
 
@@ -59,7 +62,7 @@ That list of past messages is called the **context**. Everything else in a chatb
 
 ---
 
-## The three programs
+## The programs
 
 ### 1. `gemini_first.py`: no memory
 
@@ -125,6 +128,25 @@ print("AI:", response.text)
 **What it teaches:** the chat object holds the history for you. It's shorter, but you can't easily trim,
 edit, or save old messages. Under the hood it still sends the whole conversation each time.
 
+### 4. `ollama_chat.py`: the same chat, but the AI runs on my own computer
+
+```python
+import ollama
+
+messages.append({"role": "user", "content": question})
+
+response = ollama.chat(model="llama3.2", messages=messages)
+answer = response["message"]["content"]
+
+messages.append({"role": "assistant", "content": answer})
+```
+
+**What it teaches:**
+- The idea is identical to `gemini_memory.py`: a list of messages, sent in full every time.
+- The message format is simpler: `"content"` holds the text directly, and the AI's role is called `"assistant"` (Gemini says `"model"`).
+- There is no API key and no daily limit, because the program talks to Ollama running on my own machine.
+- The call is wrapped in `try` / `except`, and the question is removed from the list if no answer came back.
+
 ---
 
 ## Setup
@@ -177,6 +199,61 @@ Type `quit` to stop.
 
 ---
 
+## Run AI on your own computer with Ollama
+
+[Ollama](https://ollama.com) runs AI models directly on your own machine. There is no API key, no daily
+limit, and no cloud AI service involved. The trade-off is speed and quality: they depend on your hardware.
+My laptop has 16 GB of RAM and only integrated graphics (no dedicated GPU), so the model runs on the CPU
+and replies are slower than Gemini's.
+
+> I installed Ollama directly on Windows instead of using Docker. For one personal PC, the direct
+> install is much simpler: no WSL2, no Docker Desktop, no GPU toolkit.
+
+### Step 1: Install Ollama
+Download the Windows installer from [ollama.com](https://ollama.com) and run it. It doesn't need
+administrator rights. Always use the newest installer, because older Windows versions had security
+issues in the updater.
+
+### Step 2: Check the install
+Close and reopen VS Code (or open a fresh PowerShell), then run:
+```
+ollama --version
+```
+A version number should appear.
+
+### Step 3: Download a small model
+```
+ollama pull llama3.2
+```
+This is a download of a couple of GB. If your computer is short on memory or slow, try the smaller
+`llama3.2:1b` instead (and change `MODEL` in `ollama_chat.py`).
+
+### Step 4: Test it in the terminal first
+```
+ollama run llama3.2
+```
+Ask a question, then type `/bye` to leave.
+
+### Step 5: Run it from Python
+With `(.venv)` active (the `ollama` library is already in `requirements.txt`):
+```
+pip install -r requirements.txt
+python ollama_chat.py
+```
+
+### Gemini or Ollama?
+
+| | Gemini (cloud) | Ollama (local) |
+|---|---|---|
+| Cost | Free tier with daily limits | Free, no limits |
+| API key | Needed | Not needed |
+| Internet | Needed for every message | Only to download the model |
+| Speed | Fast | Depends on my computer |
+| Answer quality | Stronger models | Small models are weaker |
+| Where messages go | Sent to Google | Stay on my machine |
+
+---
+
 ## What I learned
 
 - An AI model is a service on the internet: you send text, you get text back.
@@ -185,6 +262,8 @@ Type `quit` to stop.
 - The AI has no clock. When it said "1 May 2024", that was a guess. It only knew the real date after I told it.
 - Longer conversations mean bigger requests, which means slower replies and more of the free allowance used.
 - Real apps expect the AI call to fail sometimes, so they wrap it in `try` / `except`.
+- The same chat idea works with a cloud AI (Gemini) and a local one (Ollama). Only the library and the message format change.
+- For a single Windows PC, installing Ollama directly is simpler than Docker.
 
 ---
 
@@ -198,6 +277,9 @@ Type `quit` to stop.
 | Model not found / not available | Model names change often. Check the available models in Google AI Studio and update the `model=` line. |
 | Key not found or authentication error | The environment variable only lasts for one terminal window. Set it again in the terminal you're using. |
 | `pip show` points outside `.venv` | The environment wasn't active when you installed. Activate it and install again. |
+| `'ollama' is not recognized` | Windows hasn't picked up the new install yet. Fully close and reopen VS Code (or open a new PowerShell). If it still fails, check that `%LOCALAPPDATA%\Programs\Ollama\ollama.exe` exists and that its folder is on your PATH. |
+| Connection error from `ollama_chat.py` | Ollama isn't running, or the model isn't downloaded. Start Ollama, then run `ollama pull llama3.2`. |
+| Local replies are very slow | Without a supported graphics card the model runs on the CPU. Close other apps or try `llama3.2:1b`. |
 
 ---
 
@@ -216,4 +298,5 @@ Type `quit` to stop.
 - [ ] Insert today's date automatically with Python's `datetime`
 - [ ] Add `try` / `except` so a busy server shows a message instead of crashing
 - [ ] Trim old messages so long chats stay small
+- [ ] Compare speed and answer quality: Gemini vs a local model
 - [ ] Next project: a document Q&A bot
