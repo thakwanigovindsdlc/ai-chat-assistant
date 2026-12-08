@@ -11,7 +11,7 @@ import ollama
 from datetime import date
 
 today = date.today().strftime("%A, %d %B %Y")
-MODEL = "llama3.2:1b"      # change this to try another downloaded model (llama3.2:1b)
+MODEL = "llama3.2"      # change this to try another downloaded model (llama3.2:1b)
 
 # The whole conversation so far. It is sent to the AI on every turn,
 # because the AI itself remembers nothing between requests.
