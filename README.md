@@ -5,7 +5,6 @@
 ![Editor](https://img.shields.io/badge/Editor-VS%20Code-007ACC?logo=visualstudiocode&logoColor=white)
 ![Style](https://img.shields.io/badge/Learning%20style-Hands--on-orange)
 ![Status](https://img.shields.io/badge/Status-In%20progress-yellow)
-![Last commit](https://img.shields.io/github/last-commit/thakwanigovindsdlc/ai-chat-assistant)
 
 Project 1 of my journey from C# developer to AI engineer. Three small programs that show, step by step,
 how a chat with an AI really works, using Google's free Gemini API.
